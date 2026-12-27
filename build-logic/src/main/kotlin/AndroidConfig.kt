@@ -17,7 +17,9 @@ internal fun Project.configureAndroid(android: CommonExtension<*, *, *, *, *, *>
             sourceCompatibility = JavaVersion.VERSION_11
             targetCompatibility = JavaVersion.VERSION_11
         }
-        testOptions.unitTests.isIncludeAndroidResources = true
+        defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Lets JVM tests run code that writes to the Android log.
+        testOptions.unitTests.isReturnDefaultValues = true
     }
     extensions.configure<KotlinAndroidProjectExtension> {
         compilerOptions.jvmTarget.set(JvmTarget.JVM_11)

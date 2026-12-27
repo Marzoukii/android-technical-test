@@ -22,18 +22,23 @@ internal object NetworkModule {
     @Provides
     @Singleton
     fun provideAlbumApiService(): AlbumApiService {
-        val json = Json { ignoreUnknownKeys = true }
         val client = OkHttpClient.Builder().apply {
             if (BuildConfig.DEBUG) {
                 addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BASIC))
             }
         }.build()
 
-        return Retrofit.Builder()
-            .baseUrl(AlbumApiService.BASE_URL)
-            .client(client)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
-            .create()
+        return createAlbumApiService(AlbumApiService.BASE_URL, client)
     }
+}
+
+internal fun createAlbumApiService(baseUrl: String, client: OkHttpClient): AlbumApiService {
+    val json = Json { ignoreUnknownKeys = true }
+
+    return Retrofit.Builder()
+        .baseUrl(baseUrl)
+        .client(client)
+        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+        .build()
+        .create()
 }

@@ -23,4 +23,6 @@ dependencyResolutionManagement {
 rootProject.name = "Android RecruitmentTest App"
 include(":app")
 include(":core:data")
+include(":core:database")
+include(":core:domain")
 include(":core:network")

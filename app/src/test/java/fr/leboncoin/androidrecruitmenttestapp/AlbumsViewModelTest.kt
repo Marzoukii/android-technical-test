@@ -1,12 +1,15 @@
 package fr.leboncoin.androidrecruitmenttestapp
 
-import fr.leboncoin.core.network.api.AlbumApiService
-import fr.leboncoin.core.network.dto.AlbumDto
-import fr.leboncoin.core.data.repository.AlbumRepository
+import fr.leboncoin.core.domain.model.Album
+import fr.leboncoin.core.domain.model.SyncResult
+import fr.leboncoin.core.domain.repository.AlbumRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -23,16 +26,19 @@ class AlbumsViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun `exposes the loaded albums`() {
-        val albums = listOf(
-            AlbumDto(id = 1, albumId = 1, title = "t", url = "u", thumbnailUrl = "tu")
-        )
-        val service = object : AlbumApiService {
-            override suspend fun getAlbums(): List<AlbumDto> = albums
+    fun `exposes the albums stored by the refresh`() = runTest {
+        val refreshed = listOf(Album(id = 1, albumId = 1, title = "t", url = "u", thumbnailUrl = "tu"))
+        val repository = object : AlbumRepository {
+            private val albums = MutableStateFlow(emptyList<Album>())
+            override fun observeAlbums() = albums
+            override suspend fun refreshAlbums(): SyncResult {
+                albums.value = refreshed
+                return SyncResult.Success
+            }
         }
 
-        val viewModel = AlbumsViewModel(AlbumRepository(service))
+        val viewModel = AlbumsViewModel(repository)
 
-        assertEquals(albums, viewModel.albums.value)
+        assertEquals(refreshed, viewModel.albums.first { it.isNotEmpty() })
     }
 }
