@@ -4,7 +4,6 @@ import android.content.Context
 import fr.leboncoin.androidrecruitmenttestapp.utils.AnalyticsHelper
 import fr.leboncoin.data.di.DataDependencies
 
-
 interface AppDependenciesProvider {
     val dependencies: AppDependencies
 }
