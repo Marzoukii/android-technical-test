@@ -13,6 +13,10 @@ gradlePlugin {
             id = "leboncoin.android.application"
             implementationClass = "AndroidApplicationPlugin"
         }
+        register("androidFeature") {
+            id = "leboncoin.android.feature"
+            implementationClass = "AndroidFeaturePlugin"
+        }
         register("androidLibrary") {
             id = "leboncoin.android.library"
             implementationClass = "AndroidLibraryPlugin"
