@@ -6,13 +6,21 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import fr.leboncoin.core.database.entity.AlbumEntity
+import fr.leboncoin.core.database.entity.AlbumWithFavorite
+import fr.leboncoin.core.database.entity.FavoriteEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AlbumDao {
 
-    @Query("SELECT * FROM albums ORDER BY id")
-    fun observeAlbums(): Flow<List<AlbumEntity>>
+    @Query(
+        """
+        SELECT albums.*, favorites.id IS NOT NULL AS isFavorite
+        FROM albums LEFT JOIN favorites ON favorites.id = albums.id
+        ORDER BY albums.id
+        """
+    )
+    fun observeAlbums(): Flow<List<AlbumWithFavorite>>
 
     @Transaction
     suspend fun replaceAlbums(albums: List<AlbumEntity>) {
@@ -20,9 +28,21 @@ interface AlbumDao {
         insertAlbums(albums)
     }
 
+    @Transaction
+    suspend fun toggleFavorite(id: Int) {
+        val wasFavorite = deleteFavorite(id) > 0
+        if (!wasFavorite) insertFavorite(FavoriteEntity(id))
+    }
+
     @Query("DELETE FROM albums")
     suspend fun deleteAlbums()
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAlbums(albums: List<AlbumEntity>)
+
+    @Query("DELETE FROM favorites WHERE id = :id")
+    suspend fun deleteFavorite(id: Int): Int
+
+    @Insert
+    suspend fun insertFavorite(favorite: FavoriteEntity)
 }

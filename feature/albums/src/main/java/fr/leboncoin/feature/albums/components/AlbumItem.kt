@@ -31,6 +31,7 @@ private val ItemHeight = 120.dp
 internal fun AlbumItem(
     album: Album,
     onClick: () -> Unit,
+    onFavoriteClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val placeholder = ColorPainter(SparkTheme.colors.neutralContainer)
@@ -67,6 +68,7 @@ internal fun AlbumItem(
                     TagTinted(text = stringResource(R.string.albums_track_number, album.id))
                 }
             }
+            FavoriteButton(isFavorite = album.isFavorite, onClick = onFavoriteClick)
         }
     }
 }

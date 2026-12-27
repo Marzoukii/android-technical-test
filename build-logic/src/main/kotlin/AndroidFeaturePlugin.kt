@@ -41,6 +41,8 @@ class AndroidFeaturePlugin : Plugin<Project> {
             "androidTestImplementation"(platform(library("androidx-compose-bom")))
             "androidTestImplementation"(library("androidx-ui-test-junit4"))
             "androidTestImplementation"(library("androidx-test-runner"))
+            // Compose brings an older version that crashes on recent Android releases.
+            "androidTestImplementation"(library("androidx-espresso-core"))
         }
     }
 }

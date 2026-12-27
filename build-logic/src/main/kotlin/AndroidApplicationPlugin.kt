@@ -1,12 +1,15 @@
 import com.android.build.api.dsl.ApplicationExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.kotlin.dsl.getByType
+import org.gradle.kotlin.dsl.configure
 
 class AndroidApplicationPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("com.android.application")
         pluginManager.apply("org.jetbrains.kotlin.android")
-        configureAndroid(extensions.getByType<ApplicationExtension>())
+        extensions.configure<ApplicationExtension> {
+            configureAndroid(this)
+            defaultConfig.targetSdk = TARGET_SDK
+        }
     }
 }

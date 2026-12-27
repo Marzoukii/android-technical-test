@@ -33,6 +33,7 @@ class AlbumsViewModel @Inject constructor(
     fun onIntent(intent: AlbumsIntent) {
         when (intent) {
             AlbumsIntent.Refresh -> refresh()
+            is AlbumsIntent.ToggleFavorite -> toggleFavorite(intent.albumId)
         }
     }
 
@@ -43,6 +44,10 @@ class AlbumsViewModel @Inject constructor(
             val result = repository.refreshAlbums()
             syncState.value = SyncState(error = (result as? SyncResult.Failure)?.error)
         }
+    }
+
+    private fun toggleFavorite(albumId: Int) {
+        viewModelScope.launch { repository.toggleFavorite(albumId) }
     }
 
     private data class SyncState(val isRunning: Boolean = false, val error: SyncError? = null)

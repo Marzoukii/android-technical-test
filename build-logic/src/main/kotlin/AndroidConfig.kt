@@ -7,6 +7,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
 private const val COMPILE_SDK = 36
 private const val MIN_SDK = 24
+internal const val TARGET_SDK = 35
 
 /** Settings shared by every Android module. */
 internal fun Project.configureAndroid(android: CommonExtension<*, *, *, *, *, *>) {

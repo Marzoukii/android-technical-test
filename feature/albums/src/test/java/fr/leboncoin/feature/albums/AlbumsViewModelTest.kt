@@ -72,8 +72,20 @@ class AlbumsViewModelTest {
         }
     }
 
+    @Test
+    fun `updates the album when its favorite is toggled`() = runTest {
+        repository.albums.value = listOf(album(id = 1), album(id = 2))
+        val viewModel = AlbumsViewModel(repository)
+
+        viewModel.uiState.test {
+            viewModel.onIntent(AlbumsIntent.ToggleFavorite(albumId = 2))
+
+            assertEquals(listOf(false, true), expectMostRecentItem().albums.map(Album::isFavorite))
+        }
+    }
+
     private fun album(id: Int) =
-        Album(id = id, albumId = 1, title = "title", url = "url", thumbnailUrl = "thumbnail")
+        Album(id = id, albumId = 1, title = "title", url = "url", thumbnailUrl = "thumbnail", isFavorite = false)
 }
 
 private class FakeAlbumRepository : AlbumRepository {
@@ -87,4 +99,10 @@ private class FakeAlbumRepository : AlbumRepository {
     override fun observeAlbums() = albums
 
     override suspend fun refreshAlbums() = nextRefresh.await()
+
+    override suspend fun toggleFavorite(albumId: Int) {
+        albums.value = albums.value.map {
+            if (it.id == albumId) it.copy(isFavorite = !it.isFavorite) else it
+        }
+    }
 }
