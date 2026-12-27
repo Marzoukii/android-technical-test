@@ -1,0 +1,94 @@
+package fr.leboncoin.core.data.repository
+
+import fr.leboncoin.core.database.dao.AlbumDao
+import fr.leboncoin.core.database.entity.AlbumEntity
+import fr.leboncoin.core.domain.enums.SyncError
+import fr.leboncoin.core.domain.model.Album
+import fr.leboncoin.core.domain.model.SyncResult
+import fr.leboncoin.core.network.api.AlbumApiService
+import fr.leboncoin.core.network.dto.AlbumDto
+import java.io.IOException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.SerializationException
+import okhttp3.ResponseBody.Companion.toResponseBody
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import retrofit2.HttpException
+import retrofit2.Response
+
+class OfflineFirstAlbumRepositoryTest {
+
+    private var remoteAlbums: () -> List<AlbumDto> = { emptyList() }
+    private val dao = FakeAlbumDao()
+
+    @Test
+    fun `refresh stores the remote albums`() = runTest {
+        remoteAlbums = {
+            listOf(AlbumDto(id = 1, albumId = 2, title = "title", url = "url", thumbnailUrl = "thumbnail"))
+        }
+
+        val result = repository().refreshAlbums()
+
+        assertEquals(SyncResult.Success, result)
+        assertEquals(
+            listOf(Album(id = 1, albumId = 2, title = "title", url = "url", thumbnailUrl = "thumbnail")),
+            repository().observeAlbums().first(),
+        )
+    }
+
+    @Test
+    fun `cached albums remain available when the network is unreachable`() = runTest {
+        assertCacheKept(SyncError.NETWORK) { throw IOException() }
+    }
+
+    @Test
+    fun `cached albums remain available when the server fails`() = runTest {
+        assertCacheKept(SyncError.SERVER) {
+            throw HttpException(Response.error<Unit>(500, "".toResponseBody()))
+        }
+    }
+
+    @Test
+    fun `cached albums remain available when the answer is malformed`() = runTest {
+        assertCacheKept(SyncError.INVALID_DATA) { throw SerializationException() }
+    }
+
+    private suspend fun TestScope.assertCacheKept(error: SyncError, remote: () -> List<AlbumDto>) {
+        dao.albums.value = listOf(entity(id = 7))
+        remoteAlbums = remote
+
+        val result = repository().refreshAlbums()
+
+        assertEquals(SyncResult.Failure(error), result)
+        assertEquals(listOf(7), repository().observeAlbums().first().map(Album::id))
+    }
+
+    private fun TestScope.repository() = OfflineFirstAlbumRepository(
+        albumApiService = object : AlbumApiService {
+            override suspend fun getAlbums() = remoteAlbums()
+        },
+        albumDao = dao,
+        ioDispatcher = StandardTestDispatcher(testScheduler),
+    )
+
+    private fun entity(id: Int) =
+        AlbumEntity(id = id, albumId = 1, title = "title", url = "url", thumbnailUrl = "thumbnail")
+}
+
+private class FakeAlbumDao : AlbumDao {
+    val albums = MutableStateFlow(emptyList<AlbumEntity>())
+
+    override fun observeAlbums() = albums
+
+    override suspend fun deleteAlbums() {
+        albums.value = emptyList()
+    }
+
+    override suspend fun insertAlbums(albums: List<AlbumEntity>) {
+        this.albums.value += albums
+    }
+}

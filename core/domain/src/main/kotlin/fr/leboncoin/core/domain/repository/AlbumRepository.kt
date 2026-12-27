@@ -1,0 +1,14 @@
+package fr.leboncoin.core.domain.repository
+
+import fr.leboncoin.core.domain.model.Album
+import fr.leboncoin.core.domain.model.SyncResult
+import kotlinx.coroutines.flow.Flow
+
+interface AlbumRepository {
+
+    /** Albums stored on the device, available offline. */
+    fun observeAlbums(): Flow<List<Album>>
+
+    /** Replaces the stored albums with the remote ones. A failure leaves them untouched. */
+    suspend fun refreshAlbums(): SyncResult
+}
