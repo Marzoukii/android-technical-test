@@ -71,6 +71,17 @@ class OfflineFirstAlbumRepositoryTest {
     }
 
     @Test
+    fun `cached albums remain available when the answer is empty`() = runTest {
+        dao.insertAlbums(listOf(entity(id = 7)))
+        remoteAlbums = { emptyList() }
+
+        val result = repository().refreshAlbums()
+
+        assertEquals(SyncResult.Success, result)
+        assertEquals(listOf(7), repository().observeAlbums().first().map(Album::id))
+    }
+
+    @Test
     fun `a favorite survives a refresh and can be removed`() = runTest {
         remoteAlbums = {
             listOf(AlbumDto(id = 1, albumId = 1, title = "title", url = "url", thumbnailUrl = "thumbnail"))
