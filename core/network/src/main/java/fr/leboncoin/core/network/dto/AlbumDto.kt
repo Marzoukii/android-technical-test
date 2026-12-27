@@ -1,4 +1,4 @@
-package fr.leboncoin.data.network.model
+package fr.leboncoin.core.network.dto
 
 import kotlinx.serialization.Serializable
 

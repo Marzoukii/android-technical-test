@@ -1,6 +1,6 @@
-package fr.leboncoin.data.network.api
+package fr.leboncoin.core.network.api
 
-import fr.leboncoin.data.network.model.AlbumDto
+import fr.leboncoin.core.network.dto.AlbumDto
 import retrofit2.http.GET
 
 interface AlbumApiService {

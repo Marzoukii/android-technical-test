@@ -1,16 +1,20 @@
-package fr.leboncoin.androidrecruitmenttestapp.utils
+package fr.leboncoin.androidrecruitmenttestapp.analytics
 
 import android.content.Context
 import android.util.Log
 import androidx.core.content.edit
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class AnalyticsHelper(context: Context) {
+@Singleton
+class AnalyticsHelper @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+) {
 
-    // The helper outlives activities: keeping one of them here would leak it.
-    private val applicationContext = context.applicationContext
 
     fun trackSelection(itemId: String) {
-        applicationContext.getSharedPreferences(ANALYTICS_SHARED_PREFS, Context.MODE_PRIVATE)
+        context.getSharedPreferences(ANALYTICS_SHARED_PREFS, Context.MODE_PRIVATE)
             .edit { putString(SELECTED_ITEM_KEY, itemId) }
 
         Log.d(TAG, "User selected item - $itemId")
