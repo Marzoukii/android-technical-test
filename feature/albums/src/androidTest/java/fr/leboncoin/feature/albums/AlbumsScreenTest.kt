@@ -2,6 +2,7 @@ package fr.leboncoin.feature.albums
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.adevinta.spark.SparkTheme
@@ -18,7 +19,8 @@ class AlbumsScreenTest {
 
     private val intents = mutableListOf<AlbumsIntent>()
     private val openedAlbums = mutableListOf<Int>()
-    private val album = Album(id = 7, albumId = 1, title = "My album", url = "", thumbnailUrl = "")
+    private val album =
+        Album(id = 7, albumId = 1, title = "My album", url = "", thumbnailUrl = "", isFavorite = false)
 
     @Test
     fun errorWithoutAlbums_offersToRetry() {
@@ -44,6 +46,16 @@ class AlbumsScreenTest {
         composeRule.onNodeWithText("My album").performClick()
 
         assertEquals(listOf(7), openedAlbums)
+    }
+
+    @Test
+    fun clickOnFavorite_togglesItWithoutOpeningTheAlbum() {
+        show(AlbumsUiState(albums = listOf(album), isLoading = false))
+
+        composeRule.onNodeWithContentDescription("Favorite").performClick()
+
+        assertEquals(listOf<AlbumsIntent>(AlbumsIntent.ToggleFavorite(albumId = 7)), intents)
+        assertEquals(emptyList<Int>(), openedAlbums)
     }
 
     private fun show(uiState: AlbumsUiState) = composeRule.setContent {

@@ -11,4 +11,7 @@ interface AlbumRepository {
 
     /** Replaces the stored albums with the remote ones. A failure leaves them untouched. */
     suspend fun refreshAlbums(): SyncResult
+
+    /** Favorites are stored on the device only and survive refreshes. */
+    suspend fun toggleFavorite(albumId: Int)
 }

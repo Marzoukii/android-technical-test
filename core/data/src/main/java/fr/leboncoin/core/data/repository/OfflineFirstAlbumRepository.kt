@@ -5,7 +5,7 @@ import fr.leboncoin.core.data.di.IoDispatcher
 import fr.leboncoin.core.data.mapper.toDomain
 import fr.leboncoin.core.data.mapper.toEntity
 import fr.leboncoin.core.database.dao.AlbumDao
-import fr.leboncoin.core.database.entity.AlbumEntity
+import fr.leboncoin.core.database.entity.AlbumWithFavorite
 import fr.leboncoin.core.domain.enums.SyncError
 import fr.leboncoin.core.domain.model.Album
 import fr.leboncoin.core.domain.model.SyncResult
@@ -31,7 +31,7 @@ internal class OfflineFirstAlbumRepository @Inject constructor(
 
     override fun observeAlbums(): Flow<List<Album>> =
         albumDao.observeAlbums()
-            .map { albums -> albums.map(AlbumEntity::toDomain) }
+            .map { albums -> albums.map(AlbumWithFavorite::toDomain) }
             .flowOn(ioDispatcher)
 
     override suspend fun refreshAlbums(): SyncResult = withContext(ioDispatcher) {
@@ -46,6 +46,8 @@ internal class OfflineFirstAlbumRepository @Inject constructor(
             failure(SyncError.INVALID_DATA, e)
         }
     }
+
+    override suspend fun toggleFavorite(albumId: Int) = albumDao.toggleFavorite(albumId)
 
     private fun failure(error: SyncError, cause: Exception): SyncResult {
         Log.w("AlbumRepository", "Albums refresh failed: $error", cause)

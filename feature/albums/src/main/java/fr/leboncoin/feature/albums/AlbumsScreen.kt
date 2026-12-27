@@ -58,7 +58,11 @@ internal fun AlbumsScreen(
         when {
             uiState.albums.isNotEmpty() -> Column(Modifier.padding(innerPadding)) {
                 if (errorMessage != null) ErrorMessage(errorMessage, onRetry)
-                AlbumList(uiState.albums, onAlbumClick)
+                AlbumList(
+                    albums = uiState.albums,
+                    onAlbumClick = onAlbumClick,
+                    onFavoriteClick = { onIntent(AlbumsIntent.ToggleFavorite(it)) },
+                )
             }
 
             else -> Box(
@@ -79,6 +83,7 @@ internal fun AlbumsScreen(
 private fun AlbumList(
     albums: List<Album>,
     onAlbumClick: (albumId: Int) -> Unit,
+    onFavoriteClick: (albumId: Int) -> Unit,
 ) {
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -89,7 +94,11 @@ private fun AlbumList(
             key = { album -> album.id },
             contentType = { "album" },
         ) { album ->
-            AlbumItem(album = album, onClick = { onAlbumClick(album.id) })
+            AlbumItem(
+                album = album,
+                onClick = { onAlbumClick(album.id) },
+                onFavoriteClick = { onFavoriteClick(album.id) },
+            )
         }
     }
 }
@@ -109,7 +118,14 @@ private fun AlbumsScreenPreview() {
         AlbumsScreen(
             uiState = AlbumsUiState(
                 albums = List(3) {
-                    Album(id = it, albumId = 1, title = "Album title $it", url = "", thumbnailUrl = "")
+                    Album(
+                        id = it,
+                        albumId = 1,
+                        title = "Album title $it",
+                        url = "",
+                        thumbnailUrl = "",
+                        isFavorite = it == 0,
+                    )
                 },
                 isLoading = false,
                 error = SyncError.NETWORK,

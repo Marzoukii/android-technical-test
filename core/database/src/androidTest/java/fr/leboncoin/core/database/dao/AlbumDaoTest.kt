@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.leboncoin.core.database.AlbumDatabase
 import fr.leboncoin.core.database.entity.AlbumEntity
+import fr.leboncoin.core.database.entity.AlbumWithFavorite
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -32,8 +33,28 @@ class AlbumDaoTest {
 
         assertEquals(
             listOf(album(id = 2, title = "new title"), album(id = 3)),
-            dao.observeAlbums().first(),
+            dao.observeAlbums().first().map(AlbumWithFavorite::album),
         )
+    }
+
+    @Test
+    fun favorite_survivesAlbumsReplacement() = runTest {
+        dao.replaceAlbums(listOf(album(id = 1), album(id = 2)))
+        dao.toggleFavorite(2)
+
+        dao.replaceAlbums(listOf(album(id = 1), album(id = 2)))
+
+        assertEquals(listOf(false, true), dao.observeAlbums().first().map(AlbumWithFavorite::isFavorite))
+    }
+
+    @Test
+    fun togglingTwice_removesTheFavorite() = runTest {
+        dao.replaceAlbums(listOf(album(id = 1)))
+
+        dao.toggleFavorite(1)
+        dao.toggleFavorite(1)
+
+        assertEquals(listOf(false), dao.observeAlbums().first().map(AlbumWithFavorite::isFavorite))
     }
 
     private fun album(id: Int, title: String = "title $id") =

@@ -3,6 +3,7 @@
     <string name="albums_title">Albums</string>
     <string name="albums_album_number">Album #%1$d</string>
     <string name="albums_track_number">Track #%1$d</string>
+    <string name="albums_favorite">Favorite</string>
     <string name="albums_empty">No album to display.</string>
     <string name="albums_retry">Retry</string>
     <string name="albums_error_network">Unable to reach the server. Check your connection.</string>

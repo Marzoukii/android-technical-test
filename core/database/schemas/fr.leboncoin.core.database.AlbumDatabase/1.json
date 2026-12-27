@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "52df03dc70485d66b4bb8c85f0ad7f33",
+    "identityHash": "7214b63b5c13e26a61dc6e11c56f1ac6",
     "entities": [
       {
         "tableName": "albums",
@@ -45,11 +45,29 @@
             "id"
           ]
         }
+      },
+      {
+        "tableName": "favorites",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '52df03dc70485d66b4bb8c85f0ad7f33')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7214b63b5c13e26a61dc6e11c56f1ac6')"
     ]
   }
 }
