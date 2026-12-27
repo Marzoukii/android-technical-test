@@ -19,7 +19,7 @@ import coil3.compose.AsyncImage
 import com.adevinta.spark.ExperimentalSparkApi
 import com.adevinta.spark.SparkTheme
 import com.adevinta.spark.components.card.Card
-import com.adevinta.spark.components.chips.ChipTinted
+import com.adevinta.spark.components.tags.TagTinted
 import com.adevinta.spark.components.text.Text
 import fr.leboncoin.core.domain.model.Album
 import fr.leboncoin.feature.albums.R
@@ -63,8 +63,8 @@ internal fun AlbumItem(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ChipTinted(text = stringResource(R.string.albums_album_number, album.albumId))
-                    ChipTinted(text = stringResource(R.string.albums_track_number, album.id))
+                    TagTinted(text = stringResource(R.string.albums_album_number, album.albumId))
+                    TagTinted(text = stringResource(R.string.albums_track_number, album.id))
                 }
             }
         }
