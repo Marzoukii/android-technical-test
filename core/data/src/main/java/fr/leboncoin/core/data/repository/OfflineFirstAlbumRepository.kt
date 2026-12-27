@@ -39,7 +39,9 @@ internal class OfflineFirstAlbumRepository @Inject constructor(
 
     override suspend fun refreshAlbums(): SyncResult = withContext(ioDispatcher) {
         try {
-            albumDao.replaceAlbums(albumApiService.getAlbums().map(AlbumDto::toEntity))
+            val albums = albumApiService.getAlbums()
+            // An empty answer is more likely a server mistake than an empty catalog: keep the stored albums.
+            if (albums.isNotEmpty()) albumDao.replaceAlbums(albums.map(AlbumDto::toEntity))
             SyncResult.Success
         } catch (e: IOException) {
             failure(SyncError.NETWORK, e)
