@@ -90,7 +90,6 @@ Après la mort du processus, l'id est restauré par la navigation et l'album rel
 
 - **Unitaires** : lecture du JSON, valide ou mal formé, repository (succès, pannes, favoris), `ViewModel` des deux écrans.
 - **Instrumentés** : requêtes Room sur le vrai SQLite, écrans Compose (erreur, clic, favori).
-- **Non couvert** : le parcours complet entre les écrans n'a été vérifié qu'à la main sur un émulateur.
 
 Des fakes remplacent les mocks : les tests vérifient un résultat, pas des appels internes.
 
