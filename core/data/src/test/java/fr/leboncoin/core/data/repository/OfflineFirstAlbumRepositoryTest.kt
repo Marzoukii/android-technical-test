@@ -82,18 +82,27 @@ class OfflineFirstAlbumRepositoryTest {
     }
 
     @Test
-    fun `a favorite survives a refresh and can be removed`() = runTest {
+    fun `a favorite survives a refresh`() = runTest {
+        val repository = repository()
+        dao.insertAlbums(listOf(entity(id = 1)))
         remoteAlbums = {
             listOf(AlbumDto(id = 1, albumId = 1, title = "title", url = "url", thumbnailUrl = "thumbnail"))
         }
-        val repository = repository()
-        repository.refreshAlbums()
 
         repository.toggleFavorite(1)
         repository.refreshAlbums()
+
         assertEquals(listOf(true), repository.observeAlbums().first().map(Album::isFavorite))
+    }
+
+    @Test
+    fun `toggling a favorite twice removes it`() = runTest {
+        val repository = repository()
+        dao.insertAlbums(listOf(entity(id = 1)))
 
         repository.toggleFavorite(1)
+        repository.toggleFavorite(1)
+
         assertEquals(listOf(false), repository.observeAlbums().first().map(Album::isFavorite))
     }
 
