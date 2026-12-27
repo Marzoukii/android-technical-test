@@ -50,7 +50,7 @@ API → AlbumDto → AlbumEntity → Room → AlbumWithFavorite → Album → Ui
 | Injection | Hilt | Graphe vérifié à la compilation, intégré aux `ViewModel` | Koin, injection manuelle | Génération de code |
 | Navigation | Navigation Compose typée, seul l'id est transmis | Le détail relit la base : il fonctionne hors ligne et après la mort du processus | Passer l'album entier | Une lecture de plus en base |
 | Réseau et images | Retrofit, kotlinx.serialization, Coil, Spark | Déjà présents et adaptés | – | – |
-| Qualité | Detekt, Android Lint et GitHub Actions | Compilation, tests unitaires et analyse à chaque push sur `main` et `develop`, et à chaque pull request | – | Les tests sur émulateur restent à lancer à la main |
+| Qualité | Detekt, Android Lint et GitHub Actions | Compilation, tests unitaires et analyse à chaque push sur `main` et `develop`, et à chaque pull request | – | Quelques règles adaptées à Compose |
 
 Le bouton favori existe dans les deux features. Un module d'interface partagé ne se justifie pas encore pour ce seul composant.
 
