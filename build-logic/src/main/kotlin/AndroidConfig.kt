@@ -1,4 +1,6 @@
 import com.android.build.api.dsl.CommonExtension
+import com.android.build.api.variant.AndroidComponentsExtension
+import com.android.build.api.variant.HasAndroidTestBuilder
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
@@ -24,5 +26,12 @@ internal fun Project.configureAndroid(android: CommonExtension<*, *, *, *, *, *>
     }
     extensions.configure<KotlinAndroidProjectExtension> {
         compilerOptions.jvmTarget.set(JvmTarget.JVM_11)
+    }
+    // A module without instrumented tests would make connectedDebugAndroidTest fail.
+    val hasInstrumentedTests = file("src/androidTest").exists()
+    extensions.configure<AndroidComponentsExtension<*, *, *>>("androidComponents") {
+        beforeVariants { variant ->
+            if (variant is HasAndroidTestBuilder && !hasInstrumentedTests) variant.androidTest.enable = false
+        }
     }
 }
