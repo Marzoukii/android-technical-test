@@ -1,0 +1,108 @@
+# Choix techniques
+
+Ce document explique les choix faits, leurs limites, les anomalies corrigées et la suite envisagée.
+
+## Lancer le projet
+
+Prérequis : JDK 17 ou plus récent, SDK Android 36.
+
+| Commande | Rôle |
+|---|---|
+| `./gradlew installDebug` | Installer l'application |
+| `./gradlew testDebugUnitTest` | Tests unitaires |
+| `./gradlew connectedDebugAndroidTest` | Tests de la base et des écrans, sur un appareil ou un émulateur |
+| `./gradlew detekt lintDebug` | Analyse statique |
+
+## Architecture
+
+```mermaid
+graph TD
+    app --> albums[feature:albums]
+    app --> details[feature:details]
+    app --> data[core:data]
+    albums --> domain[core:domain]
+    details --> domain
+    data --> domain
+    data --> network[core:network]
+    data --> database[core:database]
+```
+
+- **`core:domain`** contient les modèles et l'interface du repository, en Kotlin pur.
+- **Les features** ne connaissent que le domaine : utiliser Retrofit ou Room dans un écran ne compile pas.
+- **`core:data`** relie le réseau et la base. **`app`** assemble l'ensemble : injection et navigation.
+- **`build-logic`** regroupe la configuration Gradle commune.
+
+Parcours d'une donnée :
+
+```
+API → AlbumDto → AlbumEntity → Room → AlbumWithFavorite → Album → UiState → écran
+```
+
+## Choix et alternatives
+
+| Sujet | Choix | Pourquoi | Alternative écartée | Limite acceptée |
+|---|---|---|---|---|
+| Présentation | MVI léger : un `UiState`, des `Intent`, un seul `onIntent` | État unique et actions explicites, proches du modèle de Compose | MVVM à plusieurs fonctions (un peu moins de code) ; bibliothèque MVI (trop lourde pour deux écrans) | Un fichier `Intent` par écran |
+| Hors ligne | Room, seule source lue par l'interface | Même parcours avec ou sans réseau | Cache HTTP : pas de requêtes ni de favoris | Une synchronisation remplace toute la table, sauf si la réponse est vide |
+| Favoris | Table séparée, jointe à la lecture | Une synchronisation ne peut pas les effacer | Colonne dans `albums` : à recopier à chaque synchronisation | L'id d'un album supprimé reste en base |
+| Modules | Sept modules | Dépendances vérifiées à la compilation | Un seul module avec des packages | Beaucoup pour deux écrans ; choisi car l'énoncé évalue ce point |
+| Domaine | Pas de use case | Il ne ferait que relayer un appel au repository | Un use case par action | À ajouter dès qu'une règle métier apparaît |
+| Injection | Hilt | Graphe vérifié à la compilation, intégré aux `ViewModel` | Koin, injection manuelle | Génération de code |
+| Navigation | Navigation Compose typée, seul l'id est transmis | Le détail relit la base : il fonctionne hors ligne et après la mort du processus | Passer l'album entier | Une lecture de plus en base |
+| Réseau et images | Retrofit, kotlinx.serialization, Coil, Spark | Déjà présents et adaptés | – | – |
+| Qualité | Detekt et Android Lint | Contrôle automatique du code | – | Quelques règles adaptées à Compose |
+
+Le bouton favori existe dans les deux features. Un module d'interface partagé ne se justifie pas encore pour ce seul composant.
+
+## Anomalies corrigées
+
+| Anomalie | Conséquence | Correction |
+|---|---|---|
+| `compileSdk` 35 | L'application ne compilait pas | `compileSdk` 36 |
+| URL différente de celle de l'énoncé | Mauvaise source de données | URL de l'énoncé |
+| `AlbumsViewModelTest` | Le test ne compilait pas | Test réécrit |
+| `SharedFlow` sans replay et chargement lancé par l'écran | Liste perdue et rechargée à la rotation | `StateFlow`, chargement lancé par le `ViewModel` |
+| `GlobalScope` | Travail non annulé avec l'écran | `viewModelScope` |
+| Exceptions ignorées | Écran vide sans explication | États d'erreur et nouvelle tentative |
+| `AnalyticsHelper` gardait une `Activity` | Fuite mémoire | Contexte d'application |
+| Condition inversée sur les logs HTTP | Réponses journalisées en release | Logs en debug uniquement, sans le corps |
+| `DetailsActivity` exportée et présente dans le lanceur | Deuxième icône, écran ouvert aux autres applications | Écran intégré à la navigation |
+| Id non transmis au détail | Impossible d'afficher l'album choisi | Destination typée |
+| `ChipTinted` cliquable par défaut | Toucher une étiquette n'ouvrait pas l'album | `TagTinted` |
+| `modifier` de la carte réutilisé sur l'image | Mise en page fragile | Un modifier par élément |
+| Barre d'état claire sur fond clair en mode sombre | Icônes illisibles | Thème sombre pris en charge |
+| Certificat racine de l'API absent d'Android 7.0 | Aucune donnée sur l'API minimum demandée | Certificat ISRG Root X1 embarqué, pour ce seul domaine |
+| R8 désactivé | APK plus lourd | R8 et réduction des ressources |
+| Règles de sauvegarde laissées en modèle | Comportement non décidé | Favoris sauvegardés, analytics exclus |
+
+## Changements de configuration
+
+Le `ViewModel` conserve l'état : une rotation ne relance pas d'appel réseau et garde la position dans la liste.
+Après la mort du processus, l'id est restauré par la navigation et l'album relu en base.
+
+## Performances
+
+- Clés stables et `contentType` dans la liste ; les dimensions des vignettes sont fixes.
+- Conversions et écritures hors du thread principal, en une transaction.
+- Les 5 000 albums sont chargés en mémoire : acceptable à cette taille, voir la feuille de route.
+
+## Tests
+
+- **Unitaires** : lecture du JSON, valide ou mal formé, repository (succès, pannes, favoris), `ViewModel` des deux écrans.
+- **Instrumentés** : requêtes Room sur le vrai SQLite, écrans Compose (erreur, clic, favori).
+- **Non couvert** : le parcours complet entre les écrans n'a été vérifié qu'à la main sur un émulateur.
+
+Des fakes remplacent les mocks : les tests vérifient un résultat, pas des appels internes.
+
+## Feuille de route
+
+| Priorité | Évolution | Intérêt | Effort |
+|---|---|---|---|
+| 1 | Intégration continue : tests, Detekt et Lint à chaque pull request | Éviter les régressions | Faible |
+| 1 | Mise à jour d'AGP, Kotlin et des bibliothèques, par petites étapes | Sécurité et support | Moyen |
+| 2 | Écran ou filtre des favoris | Retrouver ses favoris | Faible |
+| 2 | Test de bout en bout du parcours liste → détail | Couvrir la navigation | Faible |
+| 2 | Baseline Profile et mesure du défilement | Démarrage plus rapide, chiffres fiables | Moyen |
+| 3 | Paging 3 avec Room | Nécessaire si le catalogue grandit nettement | Moyen |
+| 3 | Synchronisation périodique avec WorkManager | Données fraîches à l'ouverture | Moyen |
+| 3 | Traduction française | Public visé | Faible |

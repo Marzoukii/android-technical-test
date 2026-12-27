@@ -1,4 +1,7 @@
 # AndroidRecruitmentTestApp
+
+> **Choix techniques, anomalies corrigées et feuille de route : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**
+
 ## ÉNONCÉ
 
 Vous devez améliorer une application native Android affichant la liste des items suivant (titres d'albums) : https://leboncoin.github.io/android-technical-test/technical-test.json

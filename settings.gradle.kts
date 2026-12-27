@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -21,4 +22,9 @@ dependencyResolutionManagement {
 
 rootProject.name = "Android RecruitmentTest App"
 include(":app")
-include(":data")
+include(":core:data")
+include(":core:database")
+include(":core:domain")
+include(":core:network")
+include(":feature:albums")
+include(":feature:details")
