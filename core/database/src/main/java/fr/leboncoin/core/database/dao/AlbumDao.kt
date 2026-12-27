@@ -22,6 +22,15 @@ interface AlbumDao {
     )
     fun observeAlbums(): Flow<List<AlbumWithFavorite>>
 
+    @Query(
+        """
+        SELECT albums.*, favorites.id IS NOT NULL AS isFavorite
+        FROM albums LEFT JOIN favorites ON favorites.id = albums.id
+        WHERE albums.id = :id
+        """
+    )
+    fun observeAlbum(id: Int): Flow<AlbumWithFavorite?>
+
     @Transaction
     suspend fun replaceAlbums(albums: List<AlbumEntity>) {
         deleteAlbums()

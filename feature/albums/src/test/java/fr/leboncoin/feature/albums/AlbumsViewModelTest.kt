@@ -9,6 +9,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -97,6 +98,8 @@ private class FakeAlbumRepository : AlbumRepository {
     }
 
     override fun observeAlbums() = albums
+
+    override fun observeAlbum(id: Int) = albums.map { albums -> albums.find { it.id == id } }
 
     override suspend fun refreshAlbums() = nextRefresh.await()
 
