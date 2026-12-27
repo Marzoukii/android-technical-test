@@ -34,6 +34,9 @@ internal class OfflineFirstAlbumRepository @Inject constructor(
             .map { albums -> albums.map(AlbumWithFavorite::toDomain) }
             .flowOn(ioDispatcher)
 
+    override fun observeAlbum(id: Int): Flow<Album?> =
+        albumDao.observeAlbum(id).map { it?.toDomain() }
+
     override suspend fun refreshAlbums(): SyncResult = withContext(ioDispatcher) {
         try {
             albumDao.replaceAlbums(albumApiService.getAlbums().map(AlbumDto::toEntity))

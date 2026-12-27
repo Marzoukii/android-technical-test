@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="details_title">Album details</string>
+    <string name="details_back">Back</string>
+    <string name="details_favorite">Favorite</string>
+    <string name="details_album_number">Album #%1$d</string>
+    <string name="details_track_number">Track #%1$d</string>
+    <string name="details_not_found">This album is no longer available.</string>
+</resources>

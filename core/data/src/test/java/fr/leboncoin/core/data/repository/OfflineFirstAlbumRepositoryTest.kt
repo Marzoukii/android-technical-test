@@ -13,6 +13,7 @@ import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -114,6 +115,9 @@ private class FakeAlbumDao : AlbumDao {
     override fun observeAlbums() = combine(albums, favorites) { albums, favorites ->
         albums.map { AlbumWithFavorite(it, isFavorite = it.id in favorites) }
     }
+
+    override fun observeAlbum(id: Int) =
+        observeAlbums().map { albums -> albums.find { it.album.id == id } }
 
     override suspend fun deleteAlbums() {
         albums.value = emptyList()

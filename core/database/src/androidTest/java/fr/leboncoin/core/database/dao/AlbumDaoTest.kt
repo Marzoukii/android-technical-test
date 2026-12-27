@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -55,6 +56,14 @@ class AlbumDaoTest {
         dao.toggleFavorite(1)
 
         assertEquals(listOf(false), dao.observeAlbums().first().map(AlbumWithFavorite::isFavorite))
+    }
+
+    @Test
+    fun observeAlbum_returnsNullWhenUnknown() = runTest {
+        dao.replaceAlbums(listOf(album(id = 1)))
+
+        assertEquals(album(id = 1), dao.observeAlbum(1).first()?.album)
+        assertNull(dao.observeAlbum(2).first())
     }
 
     private fun album(id: Int, title: String = "title $id") =
