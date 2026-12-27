@@ -71,6 +71,7 @@ Le bouton favori existe dans les deux features. Un module d'interface partagé n
 | `ChipTinted` cliquable par défaut | Toucher une étiquette n'ouvrait pas l'album | `TagTinted` |
 | `modifier` de la carte réutilisé sur l'image | Mise en page fragile | Un modifier par élément |
 | Barre d'état claire sur fond clair en mode sombre | Icônes illisibles | Thème sombre pris en charge |
+| Certificat racine de l'API absent d'Android 7.0 | Aucune donnée sur l'API minimum demandée | Certificat ISRG Root X1 embarqué, pour ce seul domaine |
 | R8 désactivé | APK plus lourd | R8 et réduction des ressources |
 | Règles de sauvegarde laissées en modèle | Comportement non décidé | Favoris sauvegardés, analytics exclus |
 
