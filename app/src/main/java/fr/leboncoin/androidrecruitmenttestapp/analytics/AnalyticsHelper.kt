@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.leboncoin.androidrecruitmenttestapp.BuildConfig
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -17,11 +18,15 @@ class AnalyticsHelper @Inject constructor(
         context.getSharedPreferences(ANALYTICS_SHARED_PREFS, Context.MODE_PRIVATE)
             .edit { putString(SELECTED_ITEM_KEY, itemId) }
 
-        Log.d(TAG, "User selected item - $itemId")
+        log("User selected item - $itemId")
     }
 
     fun trackScreenView(screenName: String) {
-        Log.d(TAG, "Screen viewed - $screenName")
+        log("Screen viewed - $screenName")
+    }
+
+    private fun log(message: String) {
+        if (BuildConfig.DEBUG) Log.d(TAG, message)
     }
 
     private companion object {
