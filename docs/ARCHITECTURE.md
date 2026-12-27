@@ -50,7 +50,7 @@ API → AlbumDto → AlbumEntity → Room → AlbumWithFavorite → Album → Ui
 | Injection | Hilt | Graphe vérifié à la compilation, intégré aux `ViewModel` | Koin, injection manuelle | Génération de code |
 | Navigation | Navigation Compose typée, seul l'id est transmis | Le détail relit la base : il fonctionne hors ligne et après la mort du processus | Passer l'album entier | Une lecture de plus en base |
 | Réseau et images | Retrofit, kotlinx.serialization, Coil, Spark | Déjà présents et adaptés | – | – |
-| Qualité | Detekt et Android Lint | Contrôle automatique du code | – | Quelques règles adaptées à Compose |
+| Qualité | Detekt, Android Lint et GitHub Actions | Compilation, tests unitaires et analyse à chaque push sur `main` et `develop`, et à chaque pull request | – | Les tests sur émulateur restent à lancer à la main |
 
 Le bouton favori existe dans les deux features. Un module d'interface partagé ne se justifie pas encore pour ce seul composant.
 
@@ -98,7 +98,7 @@ Des fakes remplacent les mocks : les tests vérifient un résultat, pas des appe
 
 | Priorité | Évolution | Intérêt | Effort |
 |---|---|---|---|
-| 1 | Intégration continue : tests, Detekt et Lint à chaque pull request | Éviter les régressions | Faible |
+| 1 | Tests sur émulateur dans l'intégration continue | Contrôler aussi la base et les écrans à chaque pull request | Moyen |
 | 1 | Mise à jour d'AGP, Kotlin et des bibliothèques, par petites étapes | Sécurité et support | Moyen |
 | 2 | Écran ou filtre des favoris | Retrouver ses favoris | Faible |
 | 2 | Test de bout en bout du parcours liste → détail | Couvrir la navigation | Faible |
