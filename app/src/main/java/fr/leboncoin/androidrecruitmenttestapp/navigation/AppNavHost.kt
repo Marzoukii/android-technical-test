@@ -4,9 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import fr.leboncoin.feature.albums.ui.AlbumsRoute
-import fr.leboncoin.feature.details.ui.DetailsDestination
-import fr.leboncoin.feature.details.ui.DetailsRoute
+import fr.leboncoin.feature.albums.ui.screens.AlbumsRoute
+import fr.leboncoin.feature.details.ui.navigation.DetailsDestination
+import fr.leboncoin.feature.details.ui.screens.DetailsRoute
 import kotlinx.serialization.Serializable
 
 @Serializable

@@ -8,8 +8,8 @@ import fr.leboncoin.core.domain.repository.AlbumRepository
 import fr.leboncoin.core.domain.usecases.ToggleFavoriteUseCase
 import fr.leboncoin.feature.albums.domain.usecases.ObserveAlbumsUseCase
 import fr.leboncoin.feature.albums.domain.usecases.RefreshAlbumsUseCase
-import fr.leboncoin.feature.albums.ui.AlbumsIntent
-import fr.leboncoin.feature.albums.ui.AlbumsUiState
+import fr.leboncoin.feature.albums.ui.intents.AlbumsIntent
+import fr.leboncoin.feature.albums.ui.states.AlbumsUiState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

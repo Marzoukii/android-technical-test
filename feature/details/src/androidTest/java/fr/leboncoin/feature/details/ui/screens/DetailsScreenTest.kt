@@ -1,4 +1,4 @@
-package fr.leboncoin.feature.details.ui
+package fr.leboncoin.feature.details.ui.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
@@ -8,6 +8,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.adevinta.spark.SparkTheme
 import fr.leboncoin.core.domain.model.Album
+import fr.leboncoin.feature.details.ui.intents.DetailsIntent
+import fr.leboncoin.feature.details.ui.states.DetailsUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

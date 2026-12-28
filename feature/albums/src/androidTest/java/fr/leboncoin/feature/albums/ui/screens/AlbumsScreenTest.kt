@@ -1,4 +1,4 @@
-package fr.leboncoin.feature.albums.ui
+package fr.leboncoin.feature.albums.ui.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -8,6 +8,8 @@ import androidx.compose.ui.test.performClick
 import com.adevinta.spark.SparkTheme
 import fr.leboncoin.core.domain.enums.SyncError
 import fr.leboncoin.core.domain.model.Album
+import fr.leboncoin.feature.albums.ui.intents.AlbumsIntent
+import fr.leboncoin.feature.albums.ui.states.AlbumsUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

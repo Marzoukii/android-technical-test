@@ -1,4 +1,4 @@
-package fr.leboncoin.feature.details.ui
+package fr.leboncoin.feature.details.ui.navigation
 
 import kotlinx.serialization.Serializable
 

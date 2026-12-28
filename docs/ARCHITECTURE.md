@@ -30,7 +30,7 @@ graph TD
 ```
 
 - **`core:domain`** contient ce que les deux écrans partagent, en Kotlin pur : modèles, interface du repository et `ToggleFavoriteUseCase`.
-- **Chaque feature** contient `ui` (écran, `UiState`, `Intent`), `viewmodels` et `domain/usecases` pour ses propres actions.
+- **Chaque feature** contient `ui` (`screens`, `states`, `intents`, `components`, `navigation`), `viewmodels` et `domain/usecases` pour ses propres actions.
 - **Les `ViewModel`** passent par les use cases, jamais directement par le repository.
 - **Les features** ne connaissent que le domaine et `core:ui` : utiliser Retrofit ou Room dans un écran ne compile pas.
 - **`core:data`** relie le réseau et la base. Son repository est unique, car la liste et le détail lisent les mêmes albums.
