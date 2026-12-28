@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 7.0 (API 24, the minimum version) does not know ISRG Root X1, the root certificate behind the API host.
+    Without it the HTTPS connection is refused and no album is loaded.
+    The certificate is embedded and trusted for this host only; every other host keeps the system rules.
+-->
+<network-security-config>
+    <domain-config>
+        <domain includeSubdomains="false">leboncoin.github.io</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/isrg_root_x1" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>
