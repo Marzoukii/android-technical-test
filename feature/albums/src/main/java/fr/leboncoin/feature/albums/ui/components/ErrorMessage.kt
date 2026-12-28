@@ -1,4 +1,4 @@
-package fr.leboncoin.feature.albums.components
+package fr.leboncoin.feature.albums.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

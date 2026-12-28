@@ -1,10 +1,15 @@
-package fr.leboncoin.feature.albums
+package fr.leboncoin.feature.albums.viewmodels
 
 import app.cash.turbine.test
 import fr.leboncoin.core.domain.enums.SyncError
 import fr.leboncoin.core.domain.model.Album
 import fr.leboncoin.core.domain.model.SyncResult
 import fr.leboncoin.core.domain.repository.AlbumRepository
+import fr.leboncoin.core.domain.usecases.ToggleFavoriteUseCase
+import fr.leboncoin.feature.albums.domain.usecases.ObserveAlbumsUseCase
+import fr.leboncoin.feature.albums.domain.usecases.RefreshAlbumsUseCase
+import fr.leboncoin.feature.albums.ui.AlbumsIntent
+import fr.leboncoin.feature.albums.ui.AlbumsUiState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -33,7 +38,7 @@ class AlbumsViewModelTest {
 
     @Test
     fun `shows the loading state then the refreshed albums`() = runTest {
-        AlbumsViewModel(repository).uiState.test {
+        viewModel().uiState.test {
             assertEquals(AlbumsUiState(isLoading = true), awaitItem())
 
             repository.albums.value = listOf(album(id = 1))
@@ -49,7 +54,7 @@ class AlbumsViewModelTest {
         repository.albums.value = listOf(album(id = 1))
         repository.completeRefresh(SyncResult.Failure(SyncError.NETWORK))
 
-        AlbumsViewModel(repository).uiState.test {
+        viewModel().uiState.test {
             assertEquals(
                 AlbumsUiState(listOf(album(id = 1)), isLoading = false, error = SyncError.NETWORK),
                 expectMostRecentItem(),
@@ -60,7 +65,7 @@ class AlbumsViewModelTest {
     @Test
     fun `clears the error and loads again on retry`() = runTest {
         repository.completeRefresh(SyncResult.Failure(SyncError.SERVER))
-        val viewModel = AlbumsViewModel(repository)
+        val viewModel = viewModel()
 
         viewModel.uiState.test {
             assertEquals(AlbumsUiState(isLoading = false, error = SyncError.SERVER), expectMostRecentItem())
@@ -77,7 +82,7 @@ class AlbumsViewModelTest {
     @Test
     fun `updates the album when its favorite is toggled`() = runTest {
         repository.albums.value = listOf(album(id = 1), album(id = 2))
-        val viewModel = AlbumsViewModel(repository)
+        val viewModel = viewModel()
 
         viewModel.uiState.test {
             viewModel.onIntent(AlbumsIntent.ToggleFavorite(albumId = 2))
@@ -85,6 +90,12 @@ class AlbumsViewModelTest {
             assertEquals(listOf(false, true), expectMostRecentItem().albums.map(Album::isFavorite))
         }
     }
+
+    private fun viewModel() = AlbumsViewModel(
+        ObserveAlbumsUseCase(repository),
+        RefreshAlbumsUseCase(repository),
+        ToggleFavoriteUseCase(repository),
+    )
 
     private fun album(id: Int) =
         Album(id = id, albumId = 1, title = "title", url = "url", thumbnailUrl = "thumbnail", isFavorite = false)

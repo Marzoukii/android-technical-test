@@ -66,7 +66,6 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
-
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.leakcanary.android)
 }

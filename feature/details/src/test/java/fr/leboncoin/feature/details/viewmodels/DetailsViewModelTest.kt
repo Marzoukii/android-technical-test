@@ -1,10 +1,14 @@
-package fr.leboncoin.feature.details
+package fr.leboncoin.feature.details.viewmodels
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import fr.leboncoin.core.domain.model.Album
 import fr.leboncoin.core.domain.model.SyncResult
 import fr.leboncoin.core.domain.repository.AlbumRepository
+import fr.leboncoin.core.domain.usecases.ToggleFavoriteUseCase
+import fr.leboncoin.feature.details.domain.usecases.ObserveAlbumUseCase
+import fr.leboncoin.feature.details.ui.DetailsIntent
+import fr.leboncoin.feature.details.ui.DetailsUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,8 +60,14 @@ class DetailsViewModelTest {
         }
     }
 
-    private fun viewModel(albumId: Int) =
-        DetailsViewModel(SavedStateHandle(mapOf("albumId" to albumId)), FakeAlbumRepository(album))
+    private fun viewModel(albumId: Int): DetailsViewModel {
+        val repository = FakeAlbumRepository(album)
+        return DetailsViewModel(
+            SavedStateHandle(mapOf("albumId" to albumId)),
+            ObserveAlbumUseCase(repository),
+            ToggleFavoriteUseCase(repository),
+        )
+    }
 }
 
 private class FakeAlbumRepository(album: Album) : AlbumRepository {

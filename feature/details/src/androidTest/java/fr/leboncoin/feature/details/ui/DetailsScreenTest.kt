@@ -1,4 +1,4 @@
-package fr.leboncoin.feature.details
+package fr.leboncoin.feature.details.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
