@@ -22,21 +22,44 @@ graph TD
     app --> data[core:data]
     albums --> domain[core:domain]
     details --> domain
+    albums --> ui[core:ui]
+    details --> ui
     data --> domain
     data --> network[core:network]
     data --> database[core:database]
 ```
 
 - **`core:domain`** contient les modèles et l'interface du repository, en Kotlin pur.
-- **Les features** ne connaissent que le domaine : utiliser Retrofit ou Room dans un écran ne compile pas.
+- **Les features** ne connaissent que le domaine et `core:ui` : utiliser Retrofit ou Room dans un écran ne compile pas.
 - **`core:data`** relie le réseau et la base. **`app`** assemble l'ensemble : injection et navigation.
-- **`build-logic`** regroupe la configuration Gradle commune.
+- **`core:ui`** contient le bouton favori, commun aux deux écrans.
 
 Parcours d'une donnée :
 
 ```
 API → AlbumDto → AlbumEntity → Room → AlbumWithFavorite → Album → UiState → écran
 ```
+
+## Coroutines, Flow et Hilt
+
+**Coroutines**
+
+- Les `ViewModel` lancent le travail dans `viewModelScope` : il s'arrête avec l'écran.
+- Le repository exécute l'appel réseau et les conversions sur `Dispatchers.IO`, injecté pour être remplaçable dans les tests.
+- Seules les erreurs attendues sont interceptées (réseau, serveur, JSON) : l'annulation d'une coroutine n'est jamais bloquée.
+
+**Flow**
+
+- Room expose des `Flow` : toute écriture, favori ou synchronisation, met à jour l'écran sans rechargement.
+- `combine` réunit les albums et l'état de la synchronisation dans un seul `UiState`.
+- `stateIn` avec `WhileSubscribed(5 s)` garde l'état pendant une rotation et arrête l'écoute quand l'écran n'est plus visible.
+- L'écran collecte avec `collectAsStateWithLifecycle`.
+
+**Hilt**
+
+- `@HiltViewModel` et l'injection par constructeur : les classes ne créent pas leurs dépendances.
+- `@Binds` relie l'interface `AlbumRepository` du domaine à son implémentation, qui reste `internal` à `core:data`.
+- La base et le service réseau sont des `@Singleton`.
 
 ## Choix et alternatives
 
@@ -45,14 +68,12 @@ API → AlbumDto → AlbumEntity → Room → AlbumWithFavorite → Album → Ui
 | Présentation | MVI léger : un `UiState`, des `Intent`, un seul `onIntent` | État unique et actions explicites, proches du modèle de Compose | MVVM à plusieurs fonctions (un peu moins de code) ; bibliothèque MVI (trop lourde pour deux écrans) | Un fichier `Intent` par écran |
 | Hors ligne | Room, seule source lue par l'interface | Même parcours avec ou sans réseau | Cache HTTP : pas de requêtes ni de favoris | Une synchronisation remplace toute la table, sauf si la réponse est vide |
 | Favoris | Table séparée, jointe à la lecture | Une synchronisation ne peut pas les effacer | Colonne dans `albums` : à recopier à chaque synchronisation | L'id d'un album supprimé reste en base |
-| Modules | Sept modules | Dépendances vérifiées à la compilation | Un seul module avec des packages | Beaucoup pour deux écrans ; choisi car l'énoncé évalue ce point |
+| Modules | Huit modules | Dépendances vérifiées à la compilation | Un seul module avec des packages | Beaucoup pour deux écrans ; choisi car l'énoncé évalue ce point |
 | Domaine | Pas de use case | Il ne ferait que relayer un appel au repository | Un use case par action | À ajouter dès qu'une règle métier apparaît |
 | Injection | Hilt | Graphe vérifié à la compilation, intégré aux `ViewModel` | Koin, injection manuelle | Génération de code |
 | Navigation | Navigation Compose typée, seul l'id est transmis | Le détail relit la base : il fonctionne hors ligne et après la mort du processus | Passer l'album entier | Une lecture de plus en base |
 | Réseau et images | Retrofit, kotlinx.serialization, Coil, Spark | Déjà présents et adaptés | – | – |
 | Qualité | Detekt, Android Lint et GitHub Actions | Compilation, tests unitaires et analyse à chaque push sur `main` et `develop`, et à chaque pull request | – | Quelques règles adaptées à Compose |
-
-Le bouton favori existe dans les deux features. Un module d'interface partagé ne se justifie pas encore pour ce seul composant.
 
 ## Anomalies corrigées
 
@@ -71,9 +92,10 @@ Le bouton favori existe dans les deux features. Un module d'interface partagé n
 | `ChipTinted` cliquable par défaut | Toucher une étiquette n'ouvrait pas l'album | `TagTinted` |
 | `modifier` de la carte réutilisé sur l'image | Mise en page fragile | Un modifier par élément |
 | Barre d'état claire sur fond clair en mode sombre | Icônes illisibles | Thème sombre pris en charge |
-| Certificat racine de l'API absent d'Android 7.0 | Aucune donnée sur l'API minimum demandée | Certificat ISRG Root X1 embarqué, pour ce seul domaine |
 | R8 désactivé | APK plus lourd | R8 et réduction des ressources |
 | Règles de sauvegarde laissées en modèle | Comportement non décidé | Favoris sauvegardés, analytics exclus |
+
+**Limite connue** : Android 7.0 ne reconnaît pas le certificat racine de l'API, les albums ne s'y chargent donc pas. Solution possible : une configuration réseau dédiée.
 
 ## Changements de configuration
 

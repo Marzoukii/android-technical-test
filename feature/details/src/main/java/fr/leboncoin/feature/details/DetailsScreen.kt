@@ -26,17 +26,14 @@ import com.adevinta.spark.ExperimentalSparkApi
 import com.adevinta.spark.SparkTheme
 import com.adevinta.spark.components.appbar.TopAppBar
 import com.adevinta.spark.components.iconbuttons.IconButtonGhost
-import com.adevinta.spark.components.iconbuttons.toggle.IconToggleButtonGhost
-import com.adevinta.spark.components.iconbuttons.toggle.IconToggleButtonIcons
 import com.adevinta.spark.components.progress.Spinner
 import com.adevinta.spark.components.scaffold.Scaffold
 import com.adevinta.spark.components.tags.TagTinted
 import com.adevinta.spark.components.text.Text
 import com.adevinta.spark.icons.ArrowLeft
-import com.adevinta.spark.icons.LikeFill
-import com.adevinta.spark.icons.LikeOutline
 import com.adevinta.spark.icons.SparkIcons
 import fr.leboncoin.core.domain.model.Album
+import fr.leboncoin.core.ui.FavoriteButton
 
 private val MaxImageWidth = 480.dp
 
@@ -72,14 +69,9 @@ internal fun DetailsScreen(
                 },
                 actions = {
                     if (uiState is DetailsUiState.Content) {
-                        IconToggleButtonGhost(
-                            checked = uiState.album.isFavorite,
-                            onCheckedChange = { onIntent(DetailsIntent.ToggleFavorite) },
-                            icons = IconToggleButtonIcons(
-                                checked = SparkIcons.LikeFill,
-                                unchecked = SparkIcons.LikeOutline,
-                            ),
-                            contentDescription = stringResource(R.string.details_favorite),
+                        FavoriteButton(
+                            isFavorite = uiState.album.isFavorite,
+                            onClick = { onIntent(DetailsIntent.ToggleFavorite) },
                         )
                     }
                 },
