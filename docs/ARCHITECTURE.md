@@ -4,7 +4,7 @@ Ce document explique les choix faits, leurs limites, les anomalies corrigées et
 
 ## Lancer le projet
 
-Prérequis : JDK 17 à 23 (JDK 21 conseillé), SDK Android 36.
+Prérequis : JDK 17 à 23, SDK Android 36.
 
 | Commande | Rôle |
 |---|---|
