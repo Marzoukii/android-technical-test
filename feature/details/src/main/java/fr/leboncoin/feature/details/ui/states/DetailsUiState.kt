@@ -1,4 +1,4 @@
-package fr.leboncoin.feature.details.ui
+package fr.leboncoin.feature.details.ui.states
 
 import fr.leboncoin.core.domain.model.Album
 

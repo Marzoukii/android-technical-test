@@ -1,4 +1,4 @@
-package fr.leboncoin.feature.albums.ui
+package fr.leboncoin.feature.albums.ui.screens
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +34,8 @@ import fr.leboncoin.core.domain.model.Album
 import fr.leboncoin.feature.albums.R
 import fr.leboncoin.feature.albums.ui.components.AlbumItem
 import fr.leboncoin.feature.albums.ui.components.ErrorMessage
+import fr.leboncoin.feature.albums.ui.intents.AlbumsIntent
+import fr.leboncoin.feature.albums.ui.states.AlbumsUiState
 import fr.leboncoin.feature.albums.viewmodels.AlbumsViewModel
 
 @Composable

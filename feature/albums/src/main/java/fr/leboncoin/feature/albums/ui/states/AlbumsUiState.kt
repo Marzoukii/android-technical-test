@@ -1,4 +1,4 @@
-package fr.leboncoin.feature.albums.ui
+package fr.leboncoin.feature.albums.ui.states
 
 import fr.leboncoin.core.domain.enums.SyncError
 import fr.leboncoin.core.domain.model.Album

@@ -6,9 +6,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.leboncoin.core.domain.usecases.ToggleFavoriteUseCase
 import fr.leboncoin.feature.details.domain.usecases.ObserveAlbumUseCase
-import fr.leboncoin.feature.details.ui.DetailsDestination
-import fr.leboncoin.feature.details.ui.DetailsIntent
-import fr.leboncoin.feature.details.ui.DetailsUiState
+import fr.leboncoin.feature.details.ui.intents.DetailsIntent
+import fr.leboncoin.feature.details.ui.navigation.DetailsDestination
+import fr.leboncoin.feature.details.ui.states.DetailsUiState
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
