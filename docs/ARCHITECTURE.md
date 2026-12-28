@@ -125,4 +125,3 @@ Des fakes remplacent les mocks : les tests vérifient un résultat, pas des appe
 | 2 | Baseline Profile et mesure du défilement | Démarrage plus rapide, chiffres fiables | Moyen |
 | 3 | Paging 3 avec Room | Nécessaire si le catalogue grandit nettement | Moyen |
 | 3 | Synchronisation périodique avec WorkManager | Données fraîches à l'ouverture | Moyen |
-| 3 | Traduction française | Public visé | Faible |
