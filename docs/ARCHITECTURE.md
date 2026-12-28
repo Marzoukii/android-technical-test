@@ -92,10 +92,9 @@ API → AlbumDto → AlbumEntity → Room → AlbumWithFavorite → Album → Ui
 | `ChipTinted` cliquable par défaut | Toucher une étiquette n'ouvrait pas l'album | `TagTinted` |
 | `modifier` de la carte réutilisé sur l'image | Mise en page fragile | Un modifier par élément |
 | Barre d'état claire sur fond clair en mode sombre | Icônes illisibles | Thème sombre pris en charge |
+| Certificat racine de l'API (ISRG Root X1) absent d'Android 7.0 (API 24) | Connexion HTTPS refusée : aucun album sur la version minimale demandée | Certificat embarqué dans `network_security_config.xml`, pour ce seul domaine |
 | R8 désactivé | APK plus lourd | R8 et réduction des ressources |
 | Règles de sauvegarde laissées en modèle | Comportement non décidé | Favoris sauvegardés, analytics exclus |
-
-**Limite connue** : Android 7.0 ne reconnaît pas le certificat racine de l'API, les albums ne s'y chargent donc pas. Solution possible : une configuration réseau dédiée.
 
 ## Changements de configuration
 
