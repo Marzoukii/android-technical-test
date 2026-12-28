@@ -22,6 +22,7 @@ import com.adevinta.spark.components.card.Card
 import com.adevinta.spark.components.tags.TagTinted
 import com.adevinta.spark.components.text.Text
 import fr.leboncoin.core.domain.model.Album
+import fr.leboncoin.core.ui.FavoriteButton
 import fr.leboncoin.feature.albums.R
 
 private val ItemHeight = 120.dp

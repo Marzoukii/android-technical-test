@@ -1,5 +1,4 @@
 pluginManagement {
-    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -26,5 +25,6 @@ include(":core:data")
 include(":core:database")
 include(":core:domain")
 include(":core:network")
+include(":core:ui")
 include(":feature:albums")
 include(":feature:details")

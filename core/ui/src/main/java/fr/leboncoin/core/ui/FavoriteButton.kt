@@ -1,4 +1,4 @@
-package fr.leboncoin.feature.albums.components
+package fr.leboncoin.core.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -9,11 +9,10 @@ import com.adevinta.spark.components.iconbuttons.toggle.IconToggleButtonIcons
 import com.adevinta.spark.icons.LikeFill
 import com.adevinta.spark.icons.LikeOutline
 import com.adevinta.spark.icons.SparkIcons
-import fr.leboncoin.feature.albums.R
 
 @OptIn(ExperimentalSparkApi::class)
 @Composable
-internal fun FavoriteButton(
+fun FavoriteButton(
     isFavorite: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -22,7 +21,7 @@ internal fun FavoriteButton(
         checked = isFavorite,
         onCheckedChange = { onClick() },
         icons = IconToggleButtonIcons(checked = SparkIcons.LikeFill, unchecked = SparkIcons.LikeOutline),
-        contentDescription = stringResource(R.string.albums_favorite),
+        contentDescription = stringResource(R.string.ui_favorite),
         modifier = modifier,
     )
 }
