@@ -7,8 +7,8 @@ import fr.leboncoin.core.domain.model.SyncResult
 import fr.leboncoin.core.domain.repository.AlbumRepository
 import fr.leboncoin.core.domain.usecases.ToggleFavoriteUseCase
 import fr.leboncoin.feature.details.domain.usecases.ObserveAlbumUseCase
-import fr.leboncoin.feature.details.ui.DetailsIntent
-import fr.leboncoin.feature.details.ui.DetailsUiState
+import fr.leboncoin.feature.details.ui.intents.DetailsIntent
+import fr.leboncoin.feature.details.ui.states.DetailsUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
