@@ -1,4 +1,4 @@
-package fr.leboncoin.feature.albums
+package fr.leboncoin.feature.albums.ui
 
 sealed interface AlbumsIntent {
     data object Refresh : AlbumsIntent

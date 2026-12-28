@@ -1,4 +1,4 @@
-package fr.leboncoin.feature.albums
+package fr.leboncoin.feature.albums.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -31,8 +31,10 @@ import com.adevinta.spark.components.scaffold.Scaffold
 import com.adevinta.spark.components.text.Text
 import fr.leboncoin.core.domain.enums.SyncError
 import fr.leboncoin.core.domain.model.Album
-import fr.leboncoin.feature.albums.components.AlbumItem
-import fr.leboncoin.feature.albums.components.ErrorMessage
+import fr.leboncoin.feature.albums.R
+import fr.leboncoin.feature.albums.ui.components.AlbumItem
+import fr.leboncoin.feature.albums.ui.components.ErrorMessage
+import fr.leboncoin.feature.albums.viewmodels.AlbumsViewModel
 
 @Composable
 fun AlbumsRoute(
