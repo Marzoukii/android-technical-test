@@ -5,20 +5,31 @@ import app.cash.turbine.test
 import fr.leboncoin.core.domain.model.Album
 import fr.leboncoin.core.domain.model.SyncResult
 import fr.leboncoin.core.domain.repository.AlbumRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Rule
+import org.junit.Before
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class DetailsViewModelTest {
-
-    @get:Rule
-    val mainDispatcherRule = MainDispatcherRule()
 
     private val album =
         Album(id = 3, albumId = 1, title = "title", url = "url", thumbnailUrl = "thumbnail", isFavorite = false)
+
+    // viewModelScope needs a main dispatcher, which does not exist in JVM tests.
+    @Before
+    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
 
     @Test
     fun `shows the selected album`() = runTest {
