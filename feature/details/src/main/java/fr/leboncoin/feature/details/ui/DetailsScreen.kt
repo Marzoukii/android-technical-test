@@ -1,4 +1,4 @@
-package fr.leboncoin.feature.details
+package fr.leboncoin.feature.details.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +34,8 @@ import com.adevinta.spark.icons.ArrowLeft
 import com.adevinta.spark.icons.SparkIcons
 import fr.leboncoin.core.domain.model.Album
 import fr.leboncoin.core.ui.FavoriteButton
+import fr.leboncoin.feature.details.R
+import fr.leboncoin.feature.details.viewmodels.DetailsViewModel
 
 private val MaxImageWidth = 480.dp
 

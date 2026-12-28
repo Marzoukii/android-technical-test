@@ -1,10 +1,14 @@
-package fr.leboncoin.feature.details
+package fr.leboncoin.feature.details.viewmodels
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import fr.leboncoin.core.domain.repository.AlbumRepository
+import fr.leboncoin.core.domain.usecases.ToggleFavoriteUseCase
+import fr.leboncoin.feature.details.domain.usecases.ObserveAlbumUseCase
+import fr.leboncoin.feature.details.ui.DetailsDestination
+import fr.leboncoin.feature.details.ui.DetailsIntent
+import fr.leboncoin.feature.details.ui.DetailsUiState
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,19 +19,20 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class DetailsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val repository: AlbumRepository,
+    observeAlbum: ObserveAlbumUseCase,
+    private val toggleFavorite: ToggleFavoriteUseCase,
 ) : ViewModel() {
 
     // Navigation stores the destination properties under their name.
     private val albumId: Int = checkNotNull(savedStateHandle[DetailsDestination::albumId.name])
 
-    val uiState: StateFlow<DetailsUiState> = repository.observeAlbum(albumId)
+    val uiState: StateFlow<DetailsUiState> = observeAlbum(albumId)
         .map { album -> if (album == null) DetailsUiState.NotFound else DetailsUiState.Content(album) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DetailsUiState.Loading)
 
     fun onIntent(intent: DetailsIntent) {
         when (intent) {
-            DetailsIntent.ToggleFavorite -> viewModelScope.launch { repository.toggleFavorite(albumId) }
+            DetailsIntent.ToggleFavorite -> viewModelScope.launch { toggleFavorite(albumId) }
         }
     }
 

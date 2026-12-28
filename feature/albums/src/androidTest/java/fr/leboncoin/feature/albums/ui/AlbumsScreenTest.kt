@@ -1,4 +1,4 @@
-package fr.leboncoin.feature.albums
+package fr.leboncoin.feature.albums.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule

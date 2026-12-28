@@ -4,7 +4,7 @@ Ce document explique les choix faits, leurs limites, les anomalies corrigées et
 
 ## Lancer le projet
 
-Prérequis : JDK 17 ou plus récent, SDK Android 36.
+Prérequis : JDK 17 à 23 (JDK 21 conseillé), SDK Android 36.
 
 | Commande | Rôle |
 |---|---|
@@ -29,15 +29,18 @@ graph TD
     data --> database[core:database]
 ```
 
-- **`core:domain`** contient les modèles et l'interface du repository, en Kotlin pur.
+- **`core:domain`** contient ce que les deux écrans partagent, en Kotlin pur : modèles, interface du repository et `ToggleFavoriteUseCase`.
+- **Chaque feature** contient `ui` (écran, `UiState`, `Intent`), `viewmodels` et `domain/usecases` pour ses propres actions.
+- **Les `ViewModel`** passent par les use cases, jamais directement par le repository.
 - **Les features** ne connaissent que le domaine et `core:ui` : utiliser Retrofit ou Room dans un écran ne compile pas.
-- **`core:data`** relie le réseau et la base. **`app`** assemble l'ensemble : injection et navigation.
+- **`core:data`** relie le réseau et la base. Son repository est unique, car la liste et le détail lisent les mêmes albums.
+- **`app`** assemble l'ensemble : injection et navigation.
 - **`core:ui`** contient le bouton favori, commun aux deux écrans.
 
 Parcours d'une donnée :
 
 ```
-API → AlbumDto → AlbumEntity → Room → AlbumWithFavorite → Album → UiState → écran
+API → AlbumDto → AlbumEntity → Room → AlbumWithFavorite → Album → use case → UiState → écran
 ```
 
 ## Coroutines, Flow et Hilt
@@ -69,7 +72,7 @@ API → AlbumDto → AlbumEntity → Room → AlbumWithFavorite → Album → Ui
 | Hors ligne | Room, seule source lue par l'interface | Même parcours avec ou sans réseau | Cache HTTP : pas de requêtes ni de favoris | Une synchronisation remplace toute la table, sauf si la réponse est vide |
 | Favoris | Table séparée, jointe à la lecture | Une synchronisation ne peut pas les effacer | Colonne dans `albums` : à recopier à chaque synchronisation | L'id d'un album supprimé reste en base |
 | Modules | Huit modules | Dépendances vérifiées à la compilation | Un seul module avec des packages | Beaucoup pour deux écrans ; choisi car l'énoncé évalue ce point |
-| Domaine | Pas de use case | Il ne ferait que relayer un appel au repository | Un use case par action | À ajouter dès qu'une règle métier apparaît |
+| Domaine | Un use case par action | Les `ViewModel` ne dépendent que d'actions nommées ; une règle métier aura sa place sans modifier les écrans | Appeler le repository depuis le `ViewModel` : moins de fichiers | Pour l'instant, ils relaient l'appel au repository |
 | Injection | Hilt | Graphe vérifié à la compilation, intégré aux `ViewModel` | Koin, injection manuelle | Génération de code |
 | Navigation | Navigation Compose typée, seul l'id est transmis | Le détail relit la base : il fonctionne hors ligne et après la mort du processus | Passer l'album entier | Une lecture de plus en base |
 | Réseau et images | Retrofit, kotlinx.serialization, Coil, Spark | Déjà présents et adaptés | – | – |
